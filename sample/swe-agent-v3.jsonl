@@ -1,0 +1,4 @@
+{"task_id": "fix-null-check", "passed": true, "reward": 1.0, "steps": 12}
+{"task_id": "add-retry-logic", "passed": true, "reward": 1.0, "steps": 21}
+{"task_id": "upgrade-dependency", "passed": false, "reward": 0.25, "steps": 30}
+{"task_id": "refactor-parser", "passed": true, "reward": 0.8, "steps": 17}

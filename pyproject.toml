@@ -1,0 +1,17 @@
+[project]
+name = "serverless-eval-tracker"
+version = "0.1.0"
+description = "Score AI-agent runs on AWS: S3 upload -> Lambda -> DynamoDB -> API Gateway, with Terraform"
+requires-python = ">=3.13"
+dependencies = []  # boto3 is already inside the AWS Lambda Python runtime
+
+[dependency-groups]
+dev = ["boto3>=1.35", "moto[s3,dynamodb]>=5.0", "pytest>=8.0", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"

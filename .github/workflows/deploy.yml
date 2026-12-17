@@ -1,0 +1,32 @@
+# Manual: Actions tab -> Deploy -> Run workflow. Updates the code of both Lambdas.
+# Needs the stack created once with `terraform apply -var github_repo=<owner/name>` and the repository
+# secret AWS_DEPLOY_ROLE_ARN set to the github_deploy_role_arn output. No AWS keys are stored in GitHub.
+name: Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # lets the job ask GitHub for an OIDC token
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ap-south-1
+      PROJECT: eval-tracker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Package
+        run: cd src && zip -qr ../code.zip . -x '*/__pycache__/*'
+      - name: Update both Lambdas
+        run: |
+          for fn in ingest api; do
+            aws lambda update-function-code --function-name "$PROJECT-$fn" --zip-file fileb://code.zip
+            aws lambda wait function-updated --function-name "$PROJECT-$fn"
+          done
